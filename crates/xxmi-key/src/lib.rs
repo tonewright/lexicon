@@ -31,13 +31,16 @@ pub use printed::{printed, read};
 pub struct Key {
     /// The virtual-key code.
     pub vk: u32,
+    /// Whether Ctrl is held.
     pub ctrl: bool,
+    /// Whether Alt is held.
     pub alt: bool,
+    /// Whether Shift is held.
     pub shift: bool,
 }
 
 impl Key {
-    /// The key with nothing held.
+    /// Construct a key without modifiers.
     pub fn bare(vk: u32) -> Key {
         Key { vk, ctrl: false, alt: false, shift: false }
     }
@@ -52,3 +55,12 @@ impl Key {
         true
     }
 }
+
+#[cfg(test)]
+fn key(vk: u32, ctrl: bool, alt: bool, shift: bool) -> Key {
+    Key { vk, ctrl, alt, shift }
+}
+
+#[cfg(all(doctest, feature = "ini"))]
+#[doc = include_str!("../../../README.md")]
+struct Readme;

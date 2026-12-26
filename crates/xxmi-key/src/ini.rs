@@ -7,9 +7,8 @@
 use super::names::NAMES;
 use super::{named, Key};
 
-/// A `key =` or `back =` value, a modifier glued to its key where no key has that name (`ALT1`) read as the two the
-/// author meant. `None` where it binds nothing, or what no keyboard press can be: a gamepad button, two keys at once,
-/// or modifiers alone.
+/// Parse an XXMI `key` or `back` value, including forms like `ALT1`.
+/// Return `None` for an unrecognized binding, multiple keys or modifiers alone.
 pub fn of_ini(spec: &str) -> Option<Key> {
     let (bare, held) = unnegated(spec);
     if let Some(vk) = named(bare) {
@@ -34,7 +33,7 @@ pub fn of_ini(spec: &str) -> Option<Key> {
     (key.vk != 0).then_some(key)
 }
 
-/// The key in the loader's words: the modifiers held, then the key's first name in its table.
+/// Format an XXMI binding using the first loader alias for the key.
 pub fn in_ini(k: &Key) -> String {
     let mut out = String::new();
     for (held, word) in [(k.ctrl, "ctrl "), (k.alt, "alt "), (k.shift, "shift ")] {

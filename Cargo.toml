@@ -9,6 +9,9 @@ license = "GPL-3.0-or-later"
 repository = "https://github.com/tonewright/lexicon"
 publish = false
 
+[workspace.lints.rust]
+missing_docs = "deny"
+
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
 
@@ -17,4 +20,5 @@ broken_intra_doc_links = "deny"
 private_intra_doc_links = "deny"
 
 [workspace.dependencies]
+texture-words = { path = "crates/texture-words" }
 serde = { version = "1", features = ["derive"] }

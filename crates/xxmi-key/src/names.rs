@@ -234,8 +234,8 @@ pub(crate) const NAMES: [(&str, u32); 227] = [
     ("Prnt Scrn", 0x2C),
 ];
 
-/// The code of one name as the loader reads it: a letter or digit, `0x` and hex, or an entry of its table with or
-/// without `VK_`, case ignored.
+/// Resolve one loader name, ASCII letter, digit or hexadecimal code to its virtual-key code.
+/// Named keys are case insensitive and may start with `VK_`.
 pub fn named(name: &str) -> Option<u32> {
     let mut chars = name.chars();
     if let (Some(c), None) = (chars.next(), chars.next()) {

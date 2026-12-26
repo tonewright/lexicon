@@ -2,10 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use super::*;
-
-fn key(vk: u32, ctrl: bool, alt: bool, shift: bool) -> Key {
-    Key { vk, ctrl, alt, shift }
-}
+use crate::key;
 
 #[test]
 fn a_key_printed_reads_back_as_the_key_it_was() {
@@ -51,15 +48,16 @@ fn a_key_counts_every_word_and_names_a_key() {
     assert_eq!(refused.map(read), [None; 9]);
 }
 
-#[cfg(feature = "capture")]
-#[test]
-fn every_bindable_key_has_a_printed_name() {
-    let all = crate::bindable();
-    assert!(all.iter().all(|b| !b.name.starts_with("VK_") && read(&b.name) == Some(Key::bare(b.vk))), "{all:?}");
-    assert_eq!(all.iter().find(|b| b.vk == 0x6D).map(|b| (b.name.as_str(), b.code.as_str())), Some(("Subtract", "NumpadSubtract")));
-}
-
 #[test]
 fn earlier_keypad_names_still_read() {
-    assert_eq!((read("NumpadMinus"), read("Ctrl+NumpadDot")), (Some(Key::bare(0x6D)), Some(key(0x6E, true, false, false))));
+    for (name, code) in [
+        ("NumpadMinus", 0x6D),
+        ("NumpadPlus", 0x6B),
+        ("NumpadDot", 0x6E),
+        ("NumpadDivide", 0x6F),
+        ("NumpadMultiply", 0x6A),
+    ] {
+        assert_eq!(read(name), Some(Key::bare(code)));
+    }
+    assert_eq!(read("Ctrl+NumpadDot"), Some(key(0x6E, true, false, false)));
 }

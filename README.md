@@ -1,59 +1,87 @@
 # Lexicon
 
-Lexicon gives Rust tools a shared spelling for keyboard shortcuts and texture names in mod files.
-An importer and an editor can read the same chord without keeping separate key tables.
+[![Check Lexicon](https://github.com/tonewright/lexicon/actions/workflows/check.yml/badge.svg?branch=main&event=push)](https://github.com/tonewright/lexicon/actions/workflows/check.yml)
+[![License GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 
-```rust
-use xxmi_key::{printed, read};
-use texture_words::TextureWord;
+Lexicon is a pair of Rust libraries for tools that read and edit game mods.
+Use `xxmi-key` to turn a loader binding like `CTRL VK_F6` into `Ctrl+F6` for a menu.
+Use `texture-words` to check texture names and suggest corrections for typos.
 
-let chord = read("CTRL VK_F6").unwrap();
-assert_eq!(printed(&chord), "Ctrl+F6");
-assert_eq!(TextureWord::nearest("difuse"), Some(TextureWord::Diffuse));
-```
+Both crates work independently and have no runtime dependencies by default.
 
-## Choose a crate
+## Install
 
-| Crate | Use it for |
-| --- | --- |
-| [`xxmi-key`](crates/xxmi-key/src/lib.rs) | Read and print keyboard chords, including legacy names. |
-| [`texture-words`](crates/texture-words/src/lib.rs) | Look up texture roles and inputs by name and suggest corrections. |
-
-Both crates have zero dependencies by default. Add only the crates you need.
+Add the crates you need to `Cargo.toml`. Lexicon is available through Git.
+The examples below use the `ini` feature to read XXMI bindings.
 
 ```toml
 [dependencies]
-xxmi-key = { git = "https://github.com/tonewright/lexicon" }
+xxmi-key = { git = "https://github.com/tonewright/lexicon", features = ["ini"] }
 texture-words = { git = "https://github.com/tonewright/lexicon" }
 ```
 
-If several libraries exchange `Key` or `TextureWord`, pin the same Git revision in each manifest.
-Cargo treats types from different revisions as distinct.
+If several libraries exchange `Key` or `TextureWord` values, use the same Git revision
+in each manifest. Cargo treats types from different revisions as distinct.
 
-## Keyboard formats
+## Display a keyboard shortcut
 
-Use `read` and `printed` for the spelling a player sees. Use the `ini` feature for a loader binding.
-For example, `-` is the main keyboard minus sign in a description and keypad subtraction in an INI.
-The source format determines which parser to call.
+`of_ini` reads the value of an XXMI `key` or `back` entry. `printed` formats it for a player.
+Use `read` to parse a shortcut the player edits, then `in_ini` to write the binding back.
 
-| Optional `xxmi-key` feature | Adds |
+```rust
+use xxmi_key::{in_ini, of_ini, printed, read};
+
+let original = of_ini("CTRL VK_F6").unwrap();
+assert_eq!(printed(&original), "Ctrl+F6");
+
+let edited = read("Alt+F6").unwrap();
+assert_eq!(of_ini(&in_ini(&edited)), Some(edited));
+assert_eq!(read("Ctrll+F6"), None);
+```
+
+**Choose the parser by the source of the text.** A bare `-` means the main keyboard
+minus key in a menu and keypad subtraction in an XXMI binding.
+
+```rust
+use xxmi_key::{of_ini, printed, read};
+
+assert_eq!(printed(&read("-").unwrap()), "-");
+assert_eq!(printed(&of_ini("-").unwrap()), "Subtract");
+```
+
+| `xxmi-key` feature | What it adds |
 | --- | --- |
-| `ini` | `of_ini` and `in_ini` to read and write a single XXMI key binding |
-| `capture` | `bindable`, `binds` and `captured` to translate browser keyboard events |
+| Default | `Key`, `read`, `printed` and `named` for individual key names |
+| `ini` | `of_ini` and `in_ini` for XXMI bindings |
+| `capture` | `captured`, `binds` and `bindable` for keyboard events and key pickers |
 | `serde` | `serde::Serialize` for `Key` |
 
-For the INI functions, add `features = ["ini"]` to the `xxmi-key` dependency.
-The application decides what pressing a key does. Each game decides which textures it uses.
+Lexicon uses Windows virtual-key codes on every platform. Your application handles
+input events and decides what a shortcut does.
 
-## Moving from the Clef workspace
+## Check a texture name
 
-Enable the features above for the APIs you use. Clef still exposes the combined keyboard API
-through `xxmi_ini::key`. Direct callers of `Fit`, `fires` or `fired` can import them from
-`xxmi_press`. These functions decide how a loader reacts to a press.
+`of_key` looks up an exact, case-sensitive name. `spelled` checks whether a name has
+the right form, so an editor can preserve an unfamiliar name and offer a suggestion.
 
-## Development
+```rust
+use texture_words::TextureWord;
 
-Run `cargo test --locked --workspace --all-features` from the repository root.
-See [contributing](CONTRIBUTING.md) for the scope, checks and compatibility rules.
+let input = "difuse";
+assert!(TextureWord::spelled(input));
+assert_eq!(TextureWord::of_key(input), None);
 
-[GPL-3.0-or-later](LICENSE)
+let suggestion = TextureWord::nearest(input).unwrap();
+assert_eq!(suggestion.key(), "diffuse");
+assert_eq!(TextureWord::of_key("diffuse"), Some(TextureWord::Diffuse));
+```
+
+Suggestions allow one missing, extra or replaced byte, or a swap of two adjacent bytes.
+Only names of four or more letters can be suggested. Each game decides which names it uses.
+
+## Project
+
+- [Build the API reference and run the checks](CONTRIBUTING.md#checks).
+- [Read the scope and compatibility rules](CONTRIBUTING.md#what-belongs-here).
+- [Report a bug](https://github.com/tonewright/lexicon/issues/new) or [report a security issue privately](SECURITY.md).
+- [GPL-3.0-or-later](LICENSE)

@@ -2,13 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use super::*;
+use crate::key;
 
 fn vk(spec: &str) -> Option<u32> {
     of_ini(spec).map(|k| k.vk)
-}
-
-fn key(vk: u32, ctrl: bool, alt: bool, shift: bool) -> Key {
-    Key { vk, ctrl, alt, shift }
 }
 
 #[test]

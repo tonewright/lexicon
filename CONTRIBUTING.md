@@ -24,18 +24,38 @@ Keep published names and ordering stable. Consumer repositories own format versi
 When moving code, retain its copyright and license notices and record the source revision in the commit.
 Use a single Git revision across consumers that exchange these types.
 
+## Migrating from Clef
+
+Enable `ini` for loader spellings, `capture` for browser events and `serde` to serialize a key.
+Clef still exposes the combined keyboard API through `xxmi_ini::key`. Direct callers of `Fit`,
+`fires` or `fired` can import them from `xxmi_press`.
+
 ## Checks
 
-Use the [pinned Rust toolchain](rust-toolchain.toml). Run the default and full suites, then check
-the affected features in isolation. Keep test inputs synthetic.
+Install [rustup](https://rustup.rs/) and Git. From the repository root, rustup selects the
+[pinned toolchain](rust-toolchain.toml). Build the API reference for either crate with all features.
+
+```sh
+cargo doc --locked --all-features --no-deps -p xxmi-key --open
+cargo doc --locked --no-deps -p texture-words --open
+```
+
+Run these checks before opening a pull request. The last command requires
+[cargo-deny](https://github.com/EmbarkStudios/cargo-deny).
 
 ```sh
 cargo test --locked --workspace
 cargo test --locked --workspace --all-features
-cargo test --locked -p xxmi-key --features ini
-cargo test --locked -p xxmi-key --features capture
-cargo test --locked -p xxmi-key --features serde
 cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
-cargo doc --locked --workspace --all-features --no-deps
 cargo deny --locked --all-features check licenses advisories sources bans
 ```
+
+[CI](.github/workflows/check.yml) also runs each keyboard feature on its own. To reproduce
+a single feature run, use `cargo test --locked -p xxmi-key --features capture` with the feature
+you changed. The all-features suite runs the Rust examples in the README.
+
+## Reporting a bug
+
+Include the revision, enabled features and the smallest input that reproduces the problem.
+For a binding, say which parser you used and which physical key you expected. For a texture
+name, include the original spelling. Keep examples synthetic and omit personal paths and mod files.

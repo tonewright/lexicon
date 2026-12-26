@@ -2,11 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use super::*;
+use crate::key;
 use crate::read;
-
-fn key(vk: u32, ctrl: bool, alt: bool, shift: bool) -> Key {
-    Key { vk, ctrl, alt, shift }
-}
 
 #[test]
 fn a_press_binds_the_letter_typed_and_any_other_key_under_the_finger() {
@@ -29,7 +26,12 @@ fn a_modifier_alone_or_a_press_with_a_windows_key_binds_nothing() {
 #[test]
 fn every_bindable_key_is_named_once_and_reads_back() {
     let all = bindable();
+    assert_eq!(all.len(), 105);
+    let subtract = all.iter().find(|key| key.vk == 0x6D).unwrap();
+    assert_eq!((subtract.name.as_str(), subtract.code.as_str()), ("Subtract", "NumpadSubtract"));
     for (at, one) in all.iter().enumerate() {
+        assert!(!one.name.starts_with("VK_"));
+        assert_eq!(printed(&Key::bare(one.vk)), one.name);
         assert_eq!(read(&one.name), Some(Key::bare(one.vk)), "{}", one.name);
         assert!(all[at + 1..].iter().all(|other| other.vk != one.vk && other.code != one.code && !other.name.eq_ignore_ascii_case(&one.name)), "{}", one.name);
     }

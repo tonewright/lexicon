@@ -14,110 +14,66 @@ mod tests;
 
 const TELLING: usize = 4;
 
-/// A word a game's texture is named by in a description.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum TextureWord {
-    Diffuse,
-    Lightmap,
-    Normalmap,
-    Materialmap,
-    Cutoutmap,
-    Specialmap,
-    Glow,
-    Fx,
-    Highlight,
-    Glowmask,
-    Glowgradient,
-    Wenginefx,
-    Matcap,
-    Ramp,
-    Sparkle,
-    Wetnoise,
-    Pattern,
-    Star,
-    Faceshadow,
-    Hairuv,
-    Hairramp,
-    Hairnoise,
-    Eyeglow,
-    Eyehighlight,
-    Noise,
-    Fur,
-    Effectmask,
+macro_rules! texture_words {
+    ($($variant:ident => $key:literal),+ $(,)?) => {
+        /// A texture role or input that a mod can name.
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+        pub enum TextureWord {
+            $(#[doc = $key] $variant),+
+        }
+
+        impl TextureWord {
+            /// All texture words in declaration order.
+            pub const ALL: [Self; [$($key),+].len()] = [$(Self::$variant),+];
+
+            /// The exact spelling used in a file.
+            pub const fn key(self) -> &'static str {
+                match self {
+                    $(Self::$variant => $key),+
+                }
+            }
+        }
+    };
+}
+
+texture_words! {
+    Diffuse => "diffuse",
+    Lightmap => "lightmap",
+    Normalmap => "normalmap",
+    Materialmap => "materialmap",
+    Cutoutmap => "cutoutmap",
+    Specialmap => "specialmap",
+    Glow => "glow",
+    Fx => "fx",
+    Highlight => "highlight",
+    Glowmask => "glowmask",
+    Glowgradient => "glowgradient",
+    Wenginefx => "wenginefx",
+    Matcap => "matcap",
+    Ramp => "ramp",
+    Sparkle => "sparkle",
+    Wetnoise => "wetnoise",
+    Pattern => "pattern",
+    Star => "star",
+    Faceshadow => "faceshadow",
+    Hairuv => "hairuv",
+    Hairramp => "hairramp",
+    Hairnoise => "hairnoise",
+    Eyeglow => "eyeglow",
+    Eyehighlight => "eyehighlight",
+    Noise => "noise",
+    Fur => "fur",
+    Effectmask => "effectmask",
 }
 
 impl TextureWord {
-    /// Every word, in the order a description's keys list them.
-    pub const ALL: [TextureWord; 27] = [
-        TextureWord::Diffuse,
-        TextureWord::Lightmap,
-        TextureWord::Normalmap,
-        TextureWord::Materialmap,
-        TextureWord::Cutoutmap,
-        TextureWord::Specialmap,
-        TextureWord::Glow,
-        TextureWord::Fx,
-        TextureWord::Highlight,
-        TextureWord::Glowmask,
-        TextureWord::Glowgradient,
-        TextureWord::Wenginefx,
-        TextureWord::Matcap,
-        TextureWord::Ramp,
-        TextureWord::Sparkle,
-        TextureWord::Wetnoise,
-        TextureWord::Pattern,
-        TextureWord::Star,
-        TextureWord::Faceshadow,
-        TextureWord::Hairuv,
-        TextureWord::Hairramp,
-        TextureWord::Hairnoise,
-        TextureWord::Eyeglow,
-        TextureWord::Eyehighlight,
-        TextureWord::Noise,
-        TextureWord::Fur,
-        TextureWord::Effectmask,
-    ];
-
-    /// The spelling a file writes, which never changes; a person's language reads it through Timbre's strings.
-    pub const fn key(self) -> &'static str {
-        match self {
-            TextureWord::Diffuse => "diffuse",
-            TextureWord::Lightmap => "lightmap",
-            TextureWord::Normalmap => "normalmap",
-            TextureWord::Materialmap => "materialmap",
-            TextureWord::Cutoutmap => "cutoutmap",
-            TextureWord::Specialmap => "specialmap",
-            TextureWord::Glow => "glow",
-            TextureWord::Fx => "fx",
-            TextureWord::Highlight => "highlight",
-            TextureWord::Glowmask => "glowmask",
-            TextureWord::Glowgradient => "glowgradient",
-            TextureWord::Wenginefx => "wenginefx",
-            TextureWord::Matcap => "matcap",
-            TextureWord::Ramp => "ramp",
-            TextureWord::Sparkle => "sparkle",
-            TextureWord::Wetnoise => "wetnoise",
-            TextureWord::Pattern => "pattern",
-            TextureWord::Star => "star",
-            TextureWord::Faceshadow => "faceshadow",
-            TextureWord::Hairuv => "hairuv",
-            TextureWord::Hairramp => "hairramp",
-            TextureWord::Hairnoise => "hairnoise",
-            TextureWord::Eyeglow => "eyeglow",
-            TextureWord::Eyehighlight => "eyehighlight",
-            TextureWord::Noise => "noise",
-            TextureWord::Fur => "fur",
-            TextureWord::Effectmask => "effectmask",
-        }
-    }
-
-    /// The word a file spells `key`; `None` for a key outside the set.
+    /// Look up an exact, case-sensitive texture name.
     pub fn of_key(key: &str) -> Option<TextureWord> {
         TextureWord::ALL.into_iter().find(|word| word.key() == key)
     }
 
-    /// The word of four letters or more that `key` misspells by one slip; `None` for a key of the set or one no such
-    /// word is that near.
+    /// Suggest a known name of at least four letters within one edit of `key`.
+    /// Exact matches and unknown names with no close match return `None`.
     pub fn nearest(key: &str) -> Option<TextureWord> {
         if TextureWord::of_key(key).is_some() {
             return None;
@@ -125,39 +81,33 @@ impl TextureWord {
         TextureWord::ALL.into_iter().find(|word| word.key().len() >= TELLING && one_slip(key, word.key()))
     }
 
-    /// Whether `key` is spelled as a texture's word, of the set or not yet: lower-case letters and digits, a letter
-    /// first, and never a register's spelling, `t` and its number.
+    /// Accept lowercase ASCII letters and digits starting with a letter, excluding `t` and
+    /// register names such as `t0`. Unknown names can pass this check.
     pub fn spelled(key: &str) -> bool {
         let register = key.strip_prefix('t').is_some_and(|number| number.bytes().all(|b| b.is_ascii_digit()));
-        key.bytes().next().is_some_and(|b| b.is_ascii_lowercase()) && key.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit()) && !register
+        !register && key.bytes().next().is_some_and(|b| b.is_ascii_lowercase())
+            && key.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
     }
 }
 
-/// [`TextureWord::spelled`] as a regular expression an editor's schema matches a key by.
+/// The spelling rule for editor schemas. Add a start anchor when matching a whole key.
 pub const SPELLED: &str = "(?!t[0-9]*$)[a-z][a-z0-9]*$";
 
-/// Whether `key` is `word` or `word` misspelled by one slip: a letter wrong, missing or extra, or two letters swapped.
+/// Whether two byte strings are equal or differ by one insertion, deletion, substitution
+/// or swap of adjacent bytes. Intended for ASCII names.
 pub fn one_slip(key: &str, word: &str) -> bool {
-    slips(key, word) <= 1
-}
-
-fn slips(a: &str, b: &str) -> usize {
-    let (a, b) = (a.as_bytes(), b.as_bytes());
-    let mut rows = vec![vec![0; b.len() + 1]; a.len() + 1];
-    for (i, row) in rows.iter_mut().enumerate() {
-        row[0] = i;
+    let (a, b) = (key.as_bytes(), word.as_bytes());
+    if a.len().abs_diff(b.len()) > 1 {
+        return false;
     }
-    for (j, cell) in rows[0].iter_mut().enumerate() {
-        *cell = j;
+    let Some(i) = a.iter().zip(b).position(|(x, y)| x != y) else {
+        return true;
+    };
+    let (a, b) = (&a[i..], &b[i..]);
+    match a.len().cmp(&b.len()) {
+        std::cmp::Ordering::Less => a == &b[1..],
+        std::cmp::Ordering::Greater => &a[1..] == b,
+        std::cmp::Ordering::Equal => a[1..] == b[1..] ||
+            (a.len() >= 2 && a[0] == b[1] && a[1] == b[0] && a[2..] == b[2..]),
     }
-    for i in 1..=a.len() {
-        for j in 1..=b.len() {
-            let mut best = (rows[i - 1][j - 1] + usize::from(a[i - 1] != b[j - 1])).min(rows[i - 1][j] + 1).min(rows[i][j - 1] + 1);
-            if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
-                best = best.min(rows[i - 2][j - 2] + 1);
-            }
-            rows[i][j] = best;
-        }
-    }
-    rows[a.len()][b.len()]
 }

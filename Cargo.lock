@@ -76,4 +76,5 @@ name = "xxmi-key"
 version = "0.1.0"
 dependencies = [
  "serde",
+ "texture-words",
 ]
