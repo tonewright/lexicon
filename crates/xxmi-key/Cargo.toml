@@ -1,0 +1,19 @@
+[package]
+name = "xxmi-key"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+description = "Keyboard chords and their spellings in mod descriptions and XXMI bindings"
+
+[features]
+ini = []
+capture = []
+serde = ["dep:serde"]
+
+[dependencies]
+serde = { workspace = true, optional = true }
+
+[lints]
+workspace = true
