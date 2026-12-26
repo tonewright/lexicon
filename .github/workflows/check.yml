@@ -32,9 +32,9 @@ jobs:
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo test --locked --workspace
       - run: cargo test --locked --workspace --all-features
-      - run: cargo test --locked -p xxmi-key --features ini
-      - run: cargo test --locked -p xxmi-key --features capture
-      - run: cargo test --locked -p xxmi-key --features serde
+      - run: cargo test --locked -p key-chord --features xxmi
+      - run: cargo test --locked -p key-chord --features capture
+      - run: cargo test --locked -p key-chord --features serde
       - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
       - run: cargo doc --locked --workspace --all-features --no-deps
 

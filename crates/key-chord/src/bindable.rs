@@ -25,7 +25,7 @@ pub fn binds(press: Key, windows: bool) -> Option<Key> {
 /// Keep the modifiers in `press`. Unsupported keys and chords rejected by [`binds`] return `None`.
 ///
 /// ```
-/// use xxmi_key::{captured, printed, Key};
+/// use key_chord::{captured, printed, Key};
 /// let modifiers = Key { ctrl: true, ..Key::bare(0) };
 /// let chord = captured("z", "KeyY", modifiers, false).unwrap();
 /// assert_eq!(printed(&chord), "Ctrl+Z");

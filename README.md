@@ -4,7 +4,7 @@
 [![License GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 
 Lexicon is a pair of Rust libraries for tools that read and edit game mods.
-Use `xxmi-key` to turn a loader binding like `CTRL VK_F6` into `Ctrl+F6` for a menu.
+Use `key-chord` to read and display keyboard shortcuts such as `Ctrl+F6`.
 Use `texture-words` to check texture names and suggest corrections for typos.
 
 Both crates work independently and have no runtime dependencies by default.
@@ -12,11 +12,11 @@ Both crates work independently and have no runtime dependencies by default.
 ## Install
 
 Add the crates you need to `Cargo.toml`. Lexicon is available through Git.
-The examples below use the `ini` feature to read XXMI bindings.
+Enable the `xxmi` feature for INI bindings. Display shortcuts work with the default features.
 
 ```toml
 [dependencies]
-xxmi-key = { git = "https://github.com/tonewright/lexicon", features = ["ini"] }
+key-chord = { git = "https://github.com/tonewright/lexicon", features = ["xxmi"] }
 texture-words = { git = "https://github.com/tonewright/lexicon" }
 ```
 
@@ -29,7 +29,8 @@ in each manifest. Cargo treats types from different revisions as distinct.
 Use `read` to parse a shortcut the player edits, then `in_ini` to write the binding back.
 
 ```rust
-use xxmi_key::{in_ini, of_ini, printed, read};
+use key_chord::{printed, read};
+use key_chord::xxmi::{in_ini, of_ini};
 
 let original = of_ini("CTRL VK_F6").unwrap();
 assert_eq!(printed(&original), "Ctrl+F6");
@@ -43,16 +44,17 @@ assert_eq!(read("Ctrll+F6"), None);
 minus key in a menu and keypad subtraction in an XXMI binding.
 
 ```rust
-use xxmi_key::{of_ini, printed, read};
+use key_chord::{printed, read};
+use key_chord::xxmi::of_ini;
 
 assert_eq!(printed(&read("-").unwrap()), "-");
 assert_eq!(printed(&of_ini("-").unwrap()), "Subtract");
 ```
 
-| `xxmi-key` feature | What it adds |
+| `key-chord` feature | What it adds |
 | --- | --- |
 | Default | `Key`, `read`, `printed` and `named` for individual key names |
-| `ini` | `of_ini` and `in_ini` for XXMI bindings |
+| `xxmi` | `key_chord::xxmi::{of_ini, in_ini}` for XXMI bindings |
 | `capture` | `captured`, `binds` and `bindable` for keyboard events and key pickers |
 | `serde` | `serde::Serialize` for `Key` |
 
@@ -81,6 +83,7 @@ Only names of four or more letters can be suggested. Each game decides which nam
 
 ## Project
 
+- [Migrate from `xxmi-key`](CONTRIBUTING.md#migrating-from-xxmi-key).
 - [Build the API reference and run the checks](CONTRIBUTING.md#checks).
 - [Read the scope and compatibility rules](CONTRIBUTING.md#what-belongs-here).
 - [Report a bug](https://github.com/tonewright/lexicon/issues/new) or [report a security issue privately](SECURITY.md).

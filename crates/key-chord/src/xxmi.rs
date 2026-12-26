@@ -1,8 +1,18 @@
 // SPDX-FileCopyrightText: 2026 stringwright
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! A key value as the loader reads it (`SpectrumQT/XXMI-Libs-Package` at `6bf6a74`: `vkeys.h` `ParseVKey`,
-//! `input.cpp` `RegisterKeyBinding` and `InputButtonList`), and a key written back in its words.
+//! Read and write the value of an XXMI `key` or `back` entry. Enable the `xxmi` feature.
+//! Use [`crate::read`] for display text. A bare `-` here means keypad subtraction.
+//!
+//! ```
+//! use key_chord::{printed, xxmi::{in_ini, of_ini}};
+//! let chord = of_ini("CTRL VK_F6").unwrap();
+//! assert_eq!(printed(&chord), "Ctrl+F6");
+//! assert_eq!(of_ini(&in_ini(&chord)), Some(chord));
+//! ```
+//!
+//! Loader behavior follows `SpectrumQT/XXMI-Libs-Package` at `6bf6a74`, specifically
+//! `ParseVKey` in `vkeys.h` and `RegisterKeyBinding` and `InputButtonList` in `input.cpp`.
 
 use super::names::NAMES;
 use super::{named, Key};

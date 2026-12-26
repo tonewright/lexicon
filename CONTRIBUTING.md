@@ -24,11 +24,14 @@ Keep published names and ordering stable. Consumer repositories own format versi
 When moving code, retain its copyright and license notices and record the source revision in the commit.
 Use a single Git revision across consumers that exchange these types.
 
-## Migrating from Clef
+## Migrating from xxmi-key
 
-Enable `ini` for loader spellings, `capture` for browser events and `serde` to serialize a key.
-Clef still exposes the combined keyboard API through `xxmi_ini::key`. Direct callers of `Fit`,
-`fires` or `fired` can import them from `xxmi_press`.
+Rename the Cargo dependency to `key-chord` and change imports from `xxmi_key` to `key_chord`.
+For XXMI bindings, replace the `ini` feature with `xxmi` and import `of_ini` and `in_ini`
+from `key_chord::xxmi`. The `capture` and `serde` features keep their names.
+
+The accepted key spellings are unchanged. Clef still exposes the combined keyboard API
+through `xxmi_ini::key`. Callers of `Fit`, `fires` or `fired` can also use `xxmi_press`.
 
 ## Checks
 
@@ -36,7 +39,7 @@ Install [rustup](https://rustup.rs/) and Git. From the repository root, rustup s
 [pinned toolchain](rust-toolchain.toml). Build the API reference for either crate with all features.
 
 ```sh
-cargo doc --locked --all-features --no-deps -p xxmi-key --open
+cargo doc --locked --all-features --no-deps -p key-chord --open
 cargo doc --locked --no-deps -p texture-words --open
 ```
 
@@ -51,7 +54,7 @@ cargo deny --locked --all-features check licenses advisories sources bans
 ```
 
 [CI](.github/workflows/check.yml) also runs each keyboard feature on its own. To reproduce
-a single feature run, use `cargo test --locked -p xxmi-key --features capture` with the feature
+a single feature run, use `cargo test --locked -p key-chord --features capture` with the feature
 you changed. The all-features suite runs the Rust examples in the README.
 
 ## Reporting a bug
