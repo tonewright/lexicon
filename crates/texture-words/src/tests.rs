@@ -21,6 +21,7 @@ fn suggestions_exclude_exact_matches_and_short_words() {
         ("glowmsk", TextureWord::Glowmask),
         ("diffuze", TextureWord::Diffuse),
         ("glowmaskk", TextureWord::Glowmask),
+        ("dyemsk", TextureWord::Dyemask),
     ] {
         assert_eq!(TextureWord::nearest(name), Some(expected));
     }

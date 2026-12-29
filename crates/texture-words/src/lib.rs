@@ -64,6 +64,7 @@ texture_words! {
     Noise => "noise",
     Fur => "fur",
     Effectmask => "effectmask",
+    Dyemask => "dyemask",
 }
 
 impl TextureWord {
