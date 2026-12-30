@@ -1,5 +1,8 @@
 # Contributing to Lexicon
 
+For security issues affecting `main`, [report privately](https://github.com/tonewright/lexicon/security).
+Include the revision and relevant feature flags.
+
 ## What belongs here
 
 A crate belongs here when two independent tools need the same modding term, type or spelling

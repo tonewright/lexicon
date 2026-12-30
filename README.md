@@ -98,4 +98,4 @@ Only names of four or more letters can be suggested. Each game decides which nam
 
 [Scope](CONTRIBUTING.md#what-belongs-here) · [Compatibility](CONTRIBUTING.md#compatibility) ·
 [Contributing](CONTRIBUTING.md) · [Report a bug](https://github.com/tonewright/lexicon/issues/new) ·
-[Security](SECURITY.md) · [GPL-3.0-or-later](LICENSE)
+[Security](https://github.com/tonewright/lexicon/security) · [GPL-3.0-or-later](LICENSE)
