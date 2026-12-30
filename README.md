@@ -1,30 +1,39 @@
-# Lexicon
+<h1 align="center">Lexicon</h1>
 
-[![Check Lexicon](https://github.com/tonewright/lexicon/actions/workflows/check.yml/badge.svg?branch=main&event=push)](https://github.com/tonewright/lexicon/actions/workflows/check.yml)
-[![License GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
+<p align="center">Read keyboard shortcuts and check texture names in Rust.</p>
 
-Lexicon is a pair of Rust libraries for tools that read and edit game mods.
-Use `key-chord` to read and display keyboard shortcuts such as `Ctrl+F6`.
-Use `texture-words` to check texture names and suggest corrections for typos.
+<p align="center">
+  <a href="https://github.com/tonewright/lexicon/actions/workflows/check.yml"><img src="https://github.com/tonewright/lexicon/actions/workflows/check.yml/badge.svg?branch=main&amp;event=push" alt="Check Lexicon"></a>
+  <a href="rust-toolchain.toml"><img src="https://img.shields.io/badge/Rust-1.95-d9c08a?labelColor=161920" alt="Rust 1.95"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-d9c08a?labelColor=161920" alt="GPL-3.0-or-later"></a>
+</p>
 
-Both crates work independently and have no runtime dependencies by default.
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#display-a-keyboard-shortcut">Keyboard shortcuts</a> ·
+  <a href="#check-a-texture-name">Texture names</a> ·
+  <a href="CONTRIBUTING.md#checks">API</a> ·
+  <a href="CONTRIBUTING.md#migrating-from-xxmi-key">Migration</a>
+</p>
+
+Show an XXMI binding such as `CTRL VK_F6` as **Ctrl+F6** in a menu, or suggest
+`diffuse` when a mod author types `difuse`. Each crate works on its own and has
+no runtime dependencies with the default features.
 
 ## Install
 
-Add the crates you need to `Cargo.toml`. Lexicon is available through Git.
-Enable the `xxmi` feature for INI bindings. Display shortcuts work with the default features.
+Add the crates you need to `Cargo.toml`. Use the same Git revision in applications
+and libraries that exchange `Key` or `TextureWord` values.
 
 ```toml
 [dependencies]
-key-chord = { git = "https://github.com/tonewright/lexicon", features = ["xxmi"] }
-texture-words = { git = "https://github.com/tonewright/lexicon" }
+key-chord = { git = "https://github.com/tonewright/lexicon", rev = "4dab5ae69238ac363e3dd6b2e2ea73b5571ecd6b", features = ["xxmi"] }
+texture-words = { git = "https://github.com/tonewright/lexicon", rev = "4dab5ae69238ac363e3dd6b2e2ea73b5571ecd6b" }
 ```
-
-If several libraries exchange `Key` or `TextureWord` values, use the same Git revision
-in each manifest. Cargo treats types from different revisions as distinct.
 
 ## Display a keyboard shortcut
 
+Enable the `xxmi` feature for INI bindings. For menu text alone, the default features are enough.
 `of_ini` reads the value of an XXMI `key` or `back` entry. `printed` formats it for a player.
 Use `read` to parse a shortcut the player edits, then `in_ini` to write the binding back.
 
@@ -40,8 +49,10 @@ assert_eq!(of_ini(&in_ini(&edited)), Some(edited));
 assert_eq!(read("Ctrll+F6"), None);
 ```
 
-**Choose the parser by the source of the text.** A bare `-` means the main keyboard
-minus key in a menu and keypad subtraction in an XXMI binding.
+<details>
+<summary><strong>Which minus key?</strong> · Compare menu text with an INI binding</summary>
+
+A bare `-` means the main keyboard minus key in a menu and keypad subtraction in an XXMI binding.
 
 ```rust
 use key_chord::{printed, read};
@@ -50,6 +61,8 @@ use key_chord::xxmi::of_ini;
 assert_eq!(printed(&read("-").unwrap()), "-");
 assert_eq!(printed(&of_ini("-").unwrap()), "Subtract");
 ```
+
+</details>
 
 | `key-chord` feature | What it adds |
 | --- | --- |
@@ -83,8 +96,6 @@ Only names of four or more letters can be suggested. Each game decides which nam
 
 ## Project
 
-- [Migrate from `xxmi-key`](CONTRIBUTING.md#migrating-from-xxmi-key).
-- [Build the API reference and run the checks](CONTRIBUTING.md#checks).
-- [Read the scope and compatibility rules](CONTRIBUTING.md#what-belongs-here).
-- [Report a bug](https://github.com/tonewright/lexicon/issues/new) or [report a security issue privately](SECURITY.md).
-- [GPL-3.0-or-later](LICENSE)
+[Scope](CONTRIBUTING.md#what-belongs-here) · [Compatibility](CONTRIBUTING.md#compatibility) ·
+[Contributing](CONTRIBUTING.md) · [Report a bug](https://github.com/tonewright/lexicon/issues/new) ·
+[Security](SECURITY.md) · [GPL-3.0-or-later](LICENSE)
